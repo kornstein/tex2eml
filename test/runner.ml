@@ -29,9 +29,7 @@ let parse s = Ast.fold (Latex_parser.parse s)
 let eml_of s = Compile.compile (parse s)
 let k s = Eml.size (eml_of s)
 
-(* ------------------------------------------------------------------ *)
-(* Exact arithmetic                                                    *)
-(* ------------------------------------------------------------------ *)
+(* Exact arithmetic *)
 
 let () =
   let open Rat in
@@ -42,9 +40,7 @@ let () =
   check "rat pow" (equal (pow_int (of_ints 2 3) 3) (of_ints 8 27));
   check "rat decimal exponent" (equal (of_string "2.5e-3") (of_ints 1 400))
 
-(* ------------------------------------------------------------------ *)
-(* Parser                                                              *)
-(* ------------------------------------------------------------------ *)
+(* Parser *)
 
 let () =
   check "parse precedence"
@@ -72,9 +68,7 @@ let () =
     (let s = Latex_parser.parse_sentence "x = y" in
      s.rel = Some "=" && s.rhs <> None)
 
-(* ------------------------------------------------------------------ *)
-(* Compiler sizes (RPN length K)                                       *)
-(* ------------------------------------------------------------------ *)
+(* Compiler sizes (RPN length K) *)
 
 let () =
   let table =
@@ -93,9 +87,7 @@ let () =
       end)
     table
 
-(* ------------------------------------------------------------------ *)
-(* Numerical equivalence between LaTeX and EML                         *)
-(* ------------------------------------------------------------------ *)
+(* Numerical equivalence between LaTeX and EML *)
 
 let numeric name latex x y =
   let ast = parse latex in
@@ -141,9 +133,7 @@ let () =
       "i", "i", Cnum.of_float 0., Cnum.of_float 0.;
       "fraction", "\\frac{x+1}{2y}", Cnum.make 0.4 0.1, Cnum.make 1.2 (-0.3) ]
 
-(* ------------------------------------------------------------------ *)
-(* Round trip                                                          *)
-(* ------------------------------------------------------------------ *)
+(* Round trip *)
 
 let roundtrip latex =
   let t = eml_of latex in
@@ -163,9 +153,9 @@ let () =
       "\\tanh x"; "\\frac{x+1}{2y}"; "x^2+2x+1"; "\\pi"; "i"; "e";
       "\\sin x \\cos y"; "2\\pi r"; "\\left(\\frac{a}{b}\\right)^2" ]
 
-(* ------------------------------------------------------------------ *)
+
 (* EML readers                                                         *)
-(* ------------------------------------------------------------------ *)
+
 
 let () =
   let t = Eml.Eml (Eml.One, Eml.Var "x") in
@@ -178,9 +168,7 @@ let () =
   check "eml errors" (try ignore (Eml_parse.parse "1 1"); false
                      with Eml_parse.Error _ -> true)
 
-(* ------------------------------------------------------------------ *)
-(* DAG rendering is topological                                        *)
-(* ------------------------------------------------------------------ *)
+(* DAG rendering is topological *)
 
 let () =
   let dag = Eml.to_dag (eml_of "\\sin x + \\cos x") in
@@ -214,18 +202,14 @@ let () =
     lines;
   check "dag topological" !ok
 
-(* ------------------------------------------------------------------ *)
-(* Identity table verification                                         *)
-(* ------------------------------------------------------------------ *)
+(* Identity table verification *)
 
 let () =
   let results = Verify.run ~samples:16 () in
   check "verify all rules"
     (List.for_all (fun (r : Verify.result) -> r.ok) results)
 
-(* ------------------------------------------------------------------ *)
-(* Document extraction                                                 *)
-(* ------------------------------------------------------------------ *)
+(* Document extraction *)
 
 let () =
   let r = Extract.items (read_file "examples/basic.tex") in
@@ -235,9 +219,7 @@ let () =
   check "extract reports the integral" (r.errors <> []);
   check "extract keeps the algebra" (List.length r.items >= 3)
 
-(* ------------------------------------------------------------------ *)
-(* Rejected inputs                                                     *)
-(* ------------------------------------------------------------------ *)
+(* Rejected inputs *)
 
 let () =
   check "reject sum"
@@ -253,7 +235,6 @@ let () =
     (try ignore (eml_of "\\infty"); false
      with Compile.Unsupported _ -> true)
 
-(* ------------------------------------------------------------------ *)
 
 let () =
   Printf.printf "%d/%d checks passed\n" (!total - !failures) !total;

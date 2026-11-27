@@ -9,6 +9,7 @@ test_runner
 *.log
 .DS_Store
 
+
 # Generated documentation figure (source is versioned)
 docs/figures/*.pdf
 

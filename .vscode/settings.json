@@ -1,3 +1,0 @@
-{
-  "ocaml.server.args": ["--fallback-read-dot-merlin"]
-}
