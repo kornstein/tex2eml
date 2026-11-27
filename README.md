@@ -359,4 +359,4 @@ docs/           LaTeX subset, identity derivations, EML syntax
 
 ## 11. License
 
-MIT. See `LICENSE`.
+MIT.
