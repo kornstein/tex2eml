@@ -287,6 +287,29 @@ The Makefile compiles the modules in dependency order with `ocamlopt`.
 The `_build` directory contains the intermediate `.cmi`, `.cmx` and
 `.o` files.
 
+### Editor setup
+
+The project is built with `make`, not with dune, so the OCaml language
+server (Merlin, `ocamllsp`, and the VS Code OCaml extensions built on
+them) cannot infer the module search path by itself. Without help it
+type-checks every file in isolation, and each reference to another
+module of the project is reported as `Unbound module`, which is why the
+editor disagrees with a successful `make`.
+
+The `.merlin` file at the root supplies the missing information:
+
+```
+S src
+B _build
+```
+
+`S src` adds the sources, `B _build` the compiled interfaces produced by
+`make`. Build once before opening the editor, and after adding a module.
+Because `_build` is not versioned, a fresh clone shows the same errors
+until the first `make`; after `make clean` they return until the next
+build. If the diagnostics are stale, restart the server with
+`OCaml: Restart language server` in the command palette.
+
 ## 9. Repository layout
 
 ```
@@ -307,6 +330,7 @@ src/            OCaml sources
   cli.ml        main.ml
 test/runner.ml  self-contained test suite
 examples/       sample documents
+.merlin         language-server configuration (source and build paths)
 docs/           LaTeX subset, identity derivations, EML syntax
   figures/pipeline.tex   functional diagram, source
   figures/pipeline.png   its rendering, used by this README (200 dpi)
