@@ -8,3 +8,13 @@ test_runner
 *.a
 *.log
 .DS_Store
+
+# Generated documentation figure (source is versioned)
+docs/figures/*.pdf
+
+# LaTeX build products of the example documents
+*.synctex.gz
+examples/*.pdf
+examples/*.aux
+examples/*.log
+examples/*.out

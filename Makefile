@@ -15,7 +15,7 @@ MODULES := rat cnum ast eml latex_lexer latex_parser rules compile eval \
 SOURCES := $(addprefix src/,$(addsuffix .ml,$(MODULES)))
 OBJS := $(addprefix $(BUILD)/,$(addsuffix .cmx,$(MODULES)))
 
-.PHONY: all clean test check
+.PHONY: all clean test check figure
 
 all: tex2eml
 
@@ -41,6 +41,15 @@ test: test_runner
 	./test_runner
 
 check: test
+
+# The functional diagram is documentation: tectonic is only needed here,
+# never to build or test the compiler, and the PDF is not versioned.
+FIGURE := docs/figures/pipeline.pdf
+
+figure: $(FIGURE)
+
+$(FIGURE): docs/figures/pipeline.tex
+	tectonic $<
 
 clean:
 	rm -rf $(BUILD) tex2eml test_runner

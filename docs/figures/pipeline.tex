@@ -1,0 +1,107 @@
+% Functional diagram of tex2eml.
+%
+% Build with:
+%   make figure          (or: tectonic docs/figures/pipeline.tex)
+%
+% The resulting PDF is intentionally not versioned: it is generated
+% from this source and kept out of the repository by .gitignore.
+
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usetikzlibrary{arrows.meta,positioning}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >={Stealth[length=2.2mm,width=1.4mm]},
+  box/.style={draw=black!65, fill=black!4, rounded corners=1.5pt,
+              align=center, inner sep=3pt, minimum height=8.5mm},
+  core/.style={box, fill=black!10, draw=black!75},
+  doc/.style={draw=black!65, fill=white, rounded corners=6pt,
+              align=center, inner sep=3pt, minimum height=8.5mm},
+  arr/.style={->, draw=black!70, line width=0.45pt},
+  note/.style={draw=black!55, dashed, fill=white, rounded corners=2pt,
+               align=center, inner sep=3pt},
+  lab/.style={font=\scriptsize, inner sep=1.5pt},
+  lane/.style={font=\scriptsize\itshape, text=black!70},
+]
+
+% ------------------------------------------------------------------
+% Title
+% ------------------------------------------------------------------
+\node[font=\normalsize\bfseries] at (9.6,1.15)
+  {tex2eml: LaTeX $\rightarrow$ EML $\rightarrow$ LaTeX};
+
+% ------------------------------------------------------------------
+% Compilation lane
+% ------------------------------------------------------------------
+\node[doc]  (in)   at (0.0,0)   {LaTeX\\input};
+\node[box]  (lex)  at (2.7,0)   {Lexer};
+\node[box]  (par)  at (5.2,0)   {Parser};
+\node[box]  (ast)  at (7.6,0)   {AST};
+\node[core] (cmp)  at (10.9,0)  {Compiler\\[-1pt]\scriptsize patterns $\to$ templates};
+\node[box]  (eml)  at (14.4,0)  {EML tree};
+\node[box]  (pri)  at (17.6,0)  {Printers\\[-1pt]\scriptsize eml $\cdot$ sexp $\cdot$ rpn $\cdot$ dag};
+\node[doc]  (out)  at (21.0,0)  {EML\\text};
+
+\draw[arr] (in)  -- node[lab, above] {chars}  (lex);
+\draw[arr] (lex) -- node[lab, above] {tokens} (par);
+\draw[arr] (par) -- node[lab, above] {AST}    (ast);
+\draw[arr] (ast) -- node[lab, above] {fold}   (cmp);
+\draw[arr] (cmp) -- node[lab, above] {min $K$} (eml);
+\draw[arr] (eml) -- node[lab, above] {tree}   (pri);
+\draw[arr] (pri) -- node[lab, above] {render} (out);
+
+% ------------------------------------------------------------------
+% Decompilation lane (right to left)
+% ------------------------------------------------------------------
+\node[doc]  (eml2) at (21.0,-3.6) {EML\\text};
+\node[box]  (rd)   at (17.9,-3.6) {Reader\\[-1pt]\scriptsize prefix / sexp / rpn};
+\node[core] (dec)  at (14.1,-3.6) {Decompiler\\[-1pt]\scriptsize reverse matching};
+\node[box]  (ast2) at (10.8,-3.6) {AST};
+\node[box]  (tex)  at (8.2,-3.6)  {LaTeX\\printer};
+\node[doc]  (out2) at (5.4,-3.6)  {LaTeX\\output};
+
+\draw[arr] (eml2) -- node[lab, above] {parse}  (rd);
+\draw[arr] (rd)   -- node[lab, above] {tree}   (dec);
+\draw[arr] (dec)  -- node[lab, above] {AST}    (ast2);
+\draw[arr] (ast2) -- node[lab, above] {print}  (tex);
+\draw[arr] (tex)  -- node[lab, above] {LaTeX}  (out2);
+
+% ------------------------------------------------------------------
+% Identity table and numerical verification
+% ------------------------------------------------------------------
+\node[core, text width=4.3cm] (tab) at (13.4,-1.85)
+  {identity table\\[1pt]\scriptsize 53 rules, patterns $\leftrightarrow$ templates};
+
+\node[note, text width=3.0cm] (ver) at (18.5,-1.85)
+  {numerical check\\[1pt]\scriptsize 24 samples per rule\\
+   \scriptsize max $|\Delta| \approx 10^{-15}$};
+
+\draw[arr] (tab.north west) -- node[lab, above left=-1pt] {rules} (cmp.south);
+\draw[arr] (tab.south) -- node[lab, right] {templates} (dec.north);
+\draw[arr, dashed] (ver.west) -- node[lab, above] {check} (tab.east);
+
+% Round trip: the EML text produced above is what the reader parses.
+\draw[arr, dashed] (out.south) -- node[lab, right] {read back} (eml2.north);
+
+% ------------------------------------------------------------------
+% Lane labels
+% ------------------------------------------------------------------
+\node[lane, anchor=east] at (-1.2,0)    {compilation};
+\node[lane, anchor=east] at (-1.2,-3.6){decompilation};
+
+% ------------------------------------------------------------------
+% Footer
+% ------------------------------------------------------------------
+\node[anchor=north west, align=left, font=\scriptsize, text=black!75]
+  at (-1.6,-5.0)
+  {Output grammar: $S ::= 1 \mid x \mid \mathrm{eml}(S,S)$.\quad
+   $K$ is the RPN length (number of tree nodes).\\
+   Every rule is evaluated on complex samples and compared with its
+   surface form; the maximum discrepancy is of the order of the machine
+   epsilon.};
+
+\end{tikzpicture}
+\end{document}
