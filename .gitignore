@@ -1,0 +1,10 @@
+_build/
+tex2eml
+test_runner
+*.cmi
+*.cmx
+*.cmo
+*.o
+*.a
+*.log
+.DS_Store
