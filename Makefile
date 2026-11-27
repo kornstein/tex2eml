@@ -42,14 +42,20 @@ test: test_runner
 
 check: test
 
-# The functional diagram is documentation: tectonic is only needed here,
-# never to build or test the compiler, and the PDF is not versioned.
+# The functional diagram is documentation: tectonic and pdftoppm are
+# only needed here, never to build or test the compiler.  The PDF is a
+# build product and is not versioned; the PNG is the rendering used by
+# the README and is versioned.
 FIGURE := docs/figures/pipeline.pdf
+FIGURE_PNG := docs/figures/pipeline.png
 
-figure: $(FIGURE)
+figure: $(FIGURE) $(FIGURE_PNG)
 
 $(FIGURE): docs/figures/pipeline.tex
 	tectonic $<
+
+$(FIGURE_PNG): $(FIGURE)
+	pdftoppm -png -r 200 -singlefile $< $(basename $@)
 
 clean:
 	rm -rf $(BUILD) tex2eml test_runner
