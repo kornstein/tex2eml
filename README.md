@@ -304,7 +304,16 @@ B _build
 ```
 
 `S src` adds the sources, `B _build` the compiled interfaces produced by
-`make`. Build once before opening the editor, and after adding a module.
+`make`. The language server ignores `.merlin` unless it is started with
+`--fallback-read-dot-merlin`; the VS Code OCaml Platform extension
+exposes that flag through `ocaml.server.args`, and the repository sets it
+in `.vscode/settings.json`:
+
+```
+"ocaml.server.args": ["--fallback-read-dot-merlin"]
+```
+
+Build once before opening the editor, and after adding a module.
 Because `_build` is not versioned, a fresh clone shows the same errors
 until the first `make`; after `make clean` they return until the next
 build. If the diagnostics are stale, restart the server with
