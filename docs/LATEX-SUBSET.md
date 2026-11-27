@@ -113,8 +113,10 @@ splits the two sides and translates each one independently.
 
 Numbers are decimal literals turned into reduced rationals:
 `3.25` becomes `13/4`, `0.1` becomes `1/10`. There is no rounding.
-Rationals whose numerator or denominator does not fit in a signed
-64-bit integer are rejected.
+Rationals whose numerator or denominator exceeds 10000 are rejected:
+the unary EML encoding of an integer `n` has size proportional to `n`,
+so a large literal would produce a tree far larger than the expression
+it denotes.
 
 ## 5. Rejected constructs
 

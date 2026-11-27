@@ -157,7 +157,7 @@ translation:
 ```
 $ tex2eml eval -e '\sin(\pi/2)' --compare
 1
-eml=1 + 4.4e-16i error=4.4e-16 size=963
+eml=1 + 6.7e-16i error=4.3e-16 size=963
 ```
 
 Variable bindings accept real or complex values:

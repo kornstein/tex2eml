@@ -66,17 +66,26 @@ let parse_prefix s =
   if !pos <> Array.length toks then raise (Error "trailing input");
   e
 
+let split_ws s =
+  let parts = ref [] and b = Buffer.create 8 in
+  String.iter
+    (fun c ->
+      if c = ' ' || c = '\t' || c = '\n' || c = '\r' then begin
+        if Buffer.length b > 0 then begin
+          parts := Buffer.contents b :: !parts;
+          Buffer.clear b
+        end
+      end else Buffer.add_char b c)
+    s;
+  if Buffer.length b > 0 then parts := Buffer.contents b :: !parts;
+  List.rev !parts
+
 let parse_rpn s =
   let parts =
-    let spaced =
-      String.exists (fun c -> c = ' ' || c = '\t' || c = '\n') s
-    in
-    if spaced then
-      String.split_on_char ' ' s
-      |> List.concat_map (String.split_on_char '\t')
-      |> List.filter (fun x -> x <> "")
-    else
-      List.init (String.length s) (fun i -> String.make 1 s.[i])
+    if String.exists
+         (fun c -> c = ' ' || c = '\t' || c = '\n' || c = '\r') s
+    then split_ws s
+    else List.init (String.length s) (fun i -> String.make 1 s.[i])
   in
   let stack = ref [] in
   let pop () =

@@ -8,10 +8,23 @@ exception Unsupported of string
 
 let memo : (Ast.t, Eml.t) Hashtbl.t = Hashtbl.create 256
 
+(* The unary encoding of an integer n has size Theta(n), so the bound
+   protects both the int conversion and the size of the output. *)
+let constant_limit = 10_000L
+
+let int_of_rat r =
+  let n = Rat.numerator r in
+  if Int64.compare n constant_limit > 0
+     || Int64.compare n (Int64.neg constant_limit) < 0 then
+    raise (Unsupported "integer constant too large (limit 10000)");
+  Int64.to_int n
+
 let rational_term r =
-  if Rat.is_integer r then Rules.int_term (Rat.to_int r)
+  if Rat.is_integer r then Rules.int_term (int_of_rat r)
   else
     let n = Rat.numerator r and d = Rat.denominator r in
+    if Int64.compare d constant_limit > 0 then
+      raise (Unsupported "rational denominator too large (limit 10000)");
     Eml.div_ (Rules.int_term (Int64.to_int n)) (Rules.int_term (Int64.to_int d))
 
 let rec compile_via_rules e =

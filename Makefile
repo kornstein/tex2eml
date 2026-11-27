@@ -15,7 +15,7 @@ MODULES := rat cnum ast eml latex_lexer latex_parser rules compile eval \
 SOURCES := $(addprefix src/,$(addsuffix .ml,$(MODULES)))
 OBJS := $(addprefix $(BUILD)/,$(addsuffix .cmx,$(MODULES)))
 
-.PHONY: all clean test check examples
+.PHONY: all clean test check
 
 all: tex2eml
 
@@ -39,6 +39,8 @@ test_runner: $(BUILD)/runner.cmx
 
 test: test_runner
 	./test_runner
+
+check: test
 
 clean:
 	rm -rf $(BUILD) tex2eml test_runner
